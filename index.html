@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Йога с Алиёй — Онлайн-запись и кабинет преподавателя</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3c2.2 3.2 2.2 7.2 0 10.4-2.2-3.2-2.2-7.2 0-10.4Z" />
+              <path d="M12 13.4c2.8-2.6 6.4-2.8 9-.6-1.2 3.6-4.8 5.8-9 5.2" />
+              <path d="M12 13.4c-2.8-2.6-6.4-2.8-9-.6 1.2 3.6 4.8 5.8 9 5.2" />
+              <path d="M12 18v3" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Йога с Алиёй</div>
+            <div class="brand-sub" id="brandSub">Онлайн-запись</div>
+          </div>
+        </div>
+
+        <div class="mode-switch" role="tablist" aria-label="Режим приложения">
+          <button type="button" class="mode-btn active" data-mode="client">Клиент</button>
+          <button type="button" class="mode-btn" data-mode="admin">Админ Алии</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="appRoot"></main>
+
+    <div id="modalRoot"></div>
+    <div id="toastRoot" class="toast-root" aria-live="polite"></div>
+
+    <footer class="footer">
+      Пилотная версия · Бронирования, остатки абонементов и операции ДДС связаны автоматически и сохраняются в браузере.
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
