@@ -1,14 +1,82 @@
 (() => {
   const STORAGE_KEY = 'yoga_aliya_pilot_v1';
 
-  const PLANS = [
+  const THEMES = [
+    {
+      id: 'sage',
+      name: 'Шалфей и лён',
+      sage: '#4a6155',
+      sageDark: '#384c42',
+      sageSoft: '#eaf2ec',
+      sageText: '#2c4e3b',
+      clay: '#c47b5b',
+      heroBg: 'linear-gradient(135deg, #3c5247 0%, #4d6558 55%, #627a6c 100%)',
+    },
+    {
+      id: 'terracotta',
+      name: 'Тёплая терракота',
+      sage: '#9d5a42',
+      sageDark: '#7c4430',
+      sageSoft: '#f8ebe4',
+      sageText: '#7a3c26',
+      clay: '#4a6155',
+      heroBg: 'linear-gradient(135deg, #7c4430 0%, #9d5a42 55%, #ba765c 100%)',
+    },
+    {
+      id: 'lavender',
+      name: 'Лаванда и шёлк',
+      sage: '#635376',
+      sageDark: '#4c3e5c',
+      sageSoft: '#f0ebf6',
+      sageText: '#49385b',
+      clay: '#b87662',
+      heroBg: 'linear-gradient(135deg, #4b3d5c 0%, #635376 55%, #7e6c94 100%)',
+    },
+    {
+      id: 'graphite',
+      name: 'Графит и песок',
+      sage: '#343c39',
+      sageDark: '#232927',
+      sageSoft: '#eceee9',
+      sageText: '#262c29',
+      clay: '#b58854',
+      heroBg: 'linear-gradient(135deg, #252b29 0%, #37403d 55%, #4f5955 100%)',
+    },
+  ];
+
+  const DEFAULT_SITE_CONFIG = {
+    theme: 'sage',
+    brandTitle: 'Йога с Алиёй',
+    heroBadge: '✨ Онлайн-запись на практику · без звонков',
+    heroTitle: 'Йога с Алиёй',
+    heroDescription:
+      'Мягкая хатха, виньяса, здоровая спина и индивидуальные занятия. Выберите удобное окошко ниже — место закрепится за вами сразу.',
+    heroTags: ['Студия «Воздух»', 'Онлайн Zoom', 'Коврики и чай в зале'],
+    showBonus: true,
+    bonusTitle: '🎁 Бонус подписчикам',
+    bonusText: 'Пришли из Instagram? Первое занятие можно зачесть в абонемент со скидкой до 30%.',
+    instagram: '@aliya.yoga',
+    defaultLocation: 'Студия «Воздух», зал 2',
+    defaultGroupPrice: 1200,
+    defaultPrivatePrice: 3500,
+    practiceTemplates: [
+      'Утренняя Хатха-йога',
+      'Виньяса Флоу · пробуждение',
+      'Здоровая спина и мягкий МФР',
+      'Инь-йога, дыхание и шавасана',
+      'Онлайн-йога (Zoom)',
+      'Индивидуальная практика',
+    ],
+  };
+
+  const DEFAULT_PLANS = [
     {
       id: 'plan-4',
       name: 'Абонемент на 4 занятия',
       sessions: 4,
       price: 4200,
       validDays: 30,
-      desc: '1 050 ₽ за практику · действует 30 дней',
+      badge: '',
     },
     {
       id: 'plan-8',
@@ -17,7 +85,6 @@
       price: 7600,
       validDays: 45,
       badge: 'Популярный',
-      desc: '950 ₽ за практику · действует 45 дней',
     },
     {
       id: 'plan-12',
@@ -26,9 +93,24 @@
       price: 10200,
       validDays: 60,
       badge: 'Выгодно',
-      desc: '850 ₽ за практику · действует 60 дней',
     },
   ];
+
+  function getPlanDesc(p) {
+    const perOne = p.sessions > 0 ? Math.round(p.price / p.sessions) : p.price;
+    return `${formatRub(perOne)} за практику · действует ${p.validDays} дней`;
+  }
+
+  function applyTheme(themeId) {
+    const t = THEMES.find((x) => x.id === themeId) || THEMES[0];
+    const root = document.documentElement.style;
+    root.setProperty('--sage', t.sage);
+    root.setProperty('--sage-dark', t.sageDark);
+    root.setProperty('--sage-soft', t.sageSoft);
+    root.setProperty('--sage-text', t.sageText);
+    root.setProperty('--clay', t.clay);
+    root.setProperty('--hero-bg', t.heroBg);
+  }
 
   const INCOME_CATEGORIES = ['Абонементы', 'Разовые занятия', 'Индивидуальные', 'Прочее'];
   const EXPENSE_CATEGORIES = [
@@ -122,6 +204,8 @@
     const d = (offset) => formatISO(addDays(today, offset));
 
     return {
+      siteConfig: JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG)),
+      plans: JSON.parse(JSON.stringify(DEFAULT_PLANS)),
       clients: [
         { id: 'cl-1', name: 'Динара Сафина', phone: '+7 917 245-18-90', instagram: '@dinara.saf', note: 'Любит утреннюю хатху, мягкий фокус на поясницу', createdAt: d(-18) },
         { id: 'cl-2', name: 'Екатерина Морозова', phone: '+7 927 811-04-32', instagram: '@kate.morozova', note: 'Ходит 3 раза в неделю, пришла с Reels', createdAt: d(-14) },
@@ -176,6 +260,14 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.slots) && Array.isArray(parsed.cashflow)) {
+          if (!parsed.siteConfig) {
+            parsed.siteConfig = JSON.parse(JSON.stringify(DEFAULT_SITE_CONFIG));
+          } else {
+            parsed.siteConfig = { ...DEFAULT_SITE_CONFIG, ...parsed.siteConfig };
+          }
+          if (!Array.isArray(parsed.plans) || parsed.plans.length === 0) {
+            parsed.plans = JSON.parse(JSON.stringify(DEFAULT_PLANS));
+          }
           return parsed;
         }
       }
@@ -198,16 +290,18 @@
   // ---------- UI состояние ----------
   const next7Days = Array.from({ length: 7 }, (_, i) => formatISO(addDays(new Date(), i)));
 
+  const params = new URLSearchParams(window.location.search);
   const initialMode =
-    window.location.hash === '#admin' || new URLSearchParams(window.location.search).get('mode') === 'admin'
-      ? 'admin'
-      : 'client';
+    window.location.hash === '#admin' || params.get('mode') === 'admin' ? 'admin' : 'client';
+  const initialTab = ['schedule', 'subscriptions', 'cashflow', 'settings'].includes(params.get('tab'))
+    ? params.get('tab')
+    : 'schedule';
 
   const ui = {
     mode: initialMode, // 'client' | 'admin'
     clientDate: next7Days[0],
     clientFormat: 'all', // 'all' | 'group' | 'private'
-    adminTab: 'schedule', // 'schedule' | 'subscriptions' | 'cashflow'
+    adminTab: initialTab, // 'schedule' | 'subscriptions' | 'cashflow' | 'settings'
     adminDateFilter: 'all',
     showAddSlot: false,
     showAddClient: false,
@@ -301,7 +395,7 @@
       const rem = sub.totalSessions - sub.usedSessions;
       message = `Запись подтверждена! Списано 1 занятие с абонемента (осталось ${rem}).`;
     } else if (effectiveType === 'new_subscription') {
-      const plan = PLANS.find((p) => p.id === m.planId) || PLANS[1];
+      const plan = data.plans.find((p) => p.id === m.planId) || data.plans[0];
       const newSub = {
         id: uid('sub'),
         clientId: client.id,
@@ -465,40 +559,48 @@
             })
             .join('');
 
-    const plansHtml = PLANS.map(
-      (p) => `
+    const cfg = data.siteConfig;
+    const plansHtml = data.plans
+      .map(
+        (p) => `
         <div class="plan-card">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <span style="font-size:12px; font-weight:700; color:var(--sage);">${p.sessions} занятий</span>
-              ${p.badge ? `<span class="badge badge-clay">${p.badge}</span>` : ''}
+              ${p.badge ? `<span class="badge badge-clay">${esc(p.badge)}</span>` : ''}
             </div>
             <div class="plan-price">${formatRub(p.price)}</div>
-            <div class="plan-desc">${p.desc}</div>
+            <div class="plan-desc">${esc(getPlanDesc(p))}</div>
           </div>
           <div class="plan-foot">Оформляется прямо при записи на слот</div>
         </div>
       `
-    ).join('');
+      )
+      .join('');
+
+    const tagsHtml = (cfg.heroTags || [])
+      .filter(Boolean)
+      .map((t) => `<span class="hero-tag">${esc(t)}</span>`)
+      .join('');
 
     return `
       <div class="container">
-        <section class="hero">
+        <section class="hero" style="${cfg.showBonus ? '' : 'grid-template-columns:1fr;'}">
           <div>
-            <div class="hero-badge">✨ Онлайн-запись на практику · без звонков</div>
-            <h1>Йога с Алиёй</h1>
-            <p>Мягкая хатха, виньяса, здоровая спина и индивидуальные занятия. Выберите удобное окошко ниже — место закрепится за вами сразу.</p>
-            <div class="hero-tags">
-              <span class="hero-tag">Студия «Воздух»</span>
-              <span class="hero-tag">Онлайн Zoom</span>
-              <span class="hero-tag">Коврики и чай в зале</span>
-            </div>
+            ${cfg.heroBadge ? `<div class="hero-badge">${esc(cfg.heroBadge)}</div>` : ''}
+            <h1>${esc(cfg.heroTitle)}</h1>
+            <p>${esc(cfg.heroDescription)}</p>
+            <div class="hero-tags">${tagsHtml}</div>
           </div>
-          <div class="hero-bonus">
-            <div class="hero-bonus-title">🎁 Бонус подписчикам</div>
-            <p>Пришли из Instagram? Первое занятие можно зачесть в абонемент со скидкой до 30%.</p>
-            <div class="hero-bonus-ig">@aliya.yoga</div>
-          </div>
+          ${
+            cfg.showBonus
+              ? `<div class="hero-bonus">
+                  <div class="hero-bonus-title">${esc(cfg.bonusTitle)}</div>
+                  <p>${esc(cfg.bonusText)}</p>
+                  ${cfg.instagram ? `<div class="hero-bonus-ig">${esc(cfg.instagram)}</div>` : ''}
+                </div>`
+              : ''
+          }
         </section>
 
         <section>
@@ -567,7 +669,10 @@
           <div class="form-grid-3" style="margin-bottom:12px;">
             <div class="field">
               <label>Название практики</label>
-              <input class="input" name="title" value="Хатха-йога" required />
+              <input class="input" name="title" list="practiceTemplatesList" value="${esc(data.siteConfig.practiceTemplates[0] || 'Хатха-йога')}" required />
+              <datalist id="practiceTemplatesList">
+                ${(data.siteConfig.practiceTemplates || []).map((t) => `<option value="${esc(t)}"></option>`).join('')}
+              </datalist>
             </div>
             <div class="field">
               <label>Дата</label>
@@ -586,7 +691,7 @@
             </div>
             <div class="field">
               <label>Цена (₽)</label>
-              <input class="input" type="number" name="price" value="1200" min="0" step="100" required />
+              <input class="input" type="number" name="price" value="${data.siteConfig.defaultGroupPrice || 1200}" min="0" step="100" required />
             </div>
             <div class="field">
               <label>Мест / минут</label>
@@ -599,7 +704,7 @@
           <div class="form-grid" style="margin-bottom:14px;">
             <div class="field">
               <label>Локация</label>
-              <input class="input" name="location" value="Студия «Воздух», зал 2" />
+              <input class="input" name="location" value="${esc(data.siteConfig.defaultLocation || 'Студия «Воздух», зал 2')}" />
             </div>
             <div class="field">
               <label>Уровень</label>
@@ -972,6 +1077,178 @@
     `;
   }
 
+  function renderAdminSettings() {
+    const cfg = data.siteConfig;
+    const themesHtml = THEMES.map(
+      (t) => `
+        <button type="button" class="theme-card ${cfg.theme === t.id ? 'active' : ''}" data-pick-theme="${t.id}">
+          <div class="theme-swatches">
+            <span class="theme-dot" style="background:${t.sage};"></span>
+            <span class="theme-dot" style="background:${t.clay};"></span>
+            <span class="theme-dot" style="background:${t.sageSoft};"></span>
+          </div>
+          <div style="font-size:13px; font-weight:700; color:var(--text);">${t.name}</div>
+          <div style="font-size:11px; color:var(--muted); margin-top:2px;">${cfg.theme === t.id ? 'Выбрана сейчас' : 'Нажмите, чтобы применить'}</div>
+        </button>
+      `
+    ).join('');
+
+    const plansEditHtml = data.plans
+      .map(
+        (p, idx) => `
+          <div class="plan-edit-row">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+              <strong style="font-size:13px;">Тариф #${idx + 1} · ${esc(getPlanDesc(p))}</strong>
+              ${
+                data.plans.length > 1
+                  ? `<button type="button" class="btn btn-danger-outline btn-sm" data-del-plan="${p.id}">Удалить</button>`
+                  : ''
+              }
+            </div>
+            <div class="form-grid-3" style="margin-bottom:8px;">
+              <div class="field">
+                <label>Название</label>
+                <input class="input" data-plan-field="${p.id}:name" value="${esc(p.name)}" />
+              </div>
+              <div class="field">
+                <label>Кол-во занятий</label>
+                <input class="input" type="number" min="1" data-plan-field="${p.id}:sessions" value="${p.sessions}" />
+              </div>
+              <div class="field">
+                <label>Цена (₽)</label>
+                <input class="input" type="number" min="0" step="100" data-plan-field="${p.id}:price" value="${p.price}" />
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="field">
+                <label>Срок действия (дней)</label>
+                <input class="input" type="number" min="1" data-plan-field="${p.id}:validDays" value="${p.validDays}" />
+              </div>
+              <div class="field">
+                <label>Метка на карточке (необязательно)</label>
+                <input class="input" data-plan-field="${p.id}:badge" value="${esc(p.badge || '')}" placeholder="Например, Популярный или Хит" />
+              </div>
+            </div>
+          </div>
+        `
+      )
+      .join('');
+
+    return `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+        <div style="font-size:13px; color:var(--muted);">
+          Здесь Алия может сама менять тексты, цвета, блок бонуса для Instagram, тарифы абонементов и базовые цены. Все правки сохраняются сразу.
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" data-preview-client>Посмотреть как клиент →</button>
+      </div>
+
+      <div class="card-panel">
+        <div style="font-weight:700; font-size:15px; margin-bottom:12px;">🎨 Цветовая тема сайта</div>
+        <div class="theme-grid">${themesHtml}</div>
+      </div>
+
+      <form id="siteConfigForm" class="card-panel">
+        <div style="font-weight:700; font-size:15px; margin-bottom:14px;">✏️ Тексты витрины и контакты</div>
+        <div class="form-grid" style="margin-bottom:12px;">
+          <div class="field">
+            <label>Название в шапке</label>
+            <input class="input" name="brandTitle" value="${esc(cfg.brandTitle)}" required />
+          </div>
+          <div class="field">
+            <label>Заголовок на баннере</label>
+            <input class="input" name="heroTitle" value="${esc(cfg.heroTitle)}" required />
+          </div>
+          <div class="field">
+            <label>Короткий бейдж над заголовком</label>
+            <input class="input" name="heroBadge" value="${esc(cfg.heroBadge)}" />
+          </div>
+          <div class="field">
+            <label>Ник в Instagram</label>
+            <input class="input" name="instagram" value="${esc(cfg.instagram)}" placeholder="@aliya.yoga" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <label>Описание о себе и практиках</label>
+          <textarea class="textarea" name="heroDescription">${esc(cfg.heroDescription)}</textarea>
+        </div>
+
+        <div class="field" style="margin-bottom:14px;">
+          <label>Теги под описанием (через запятую)</label>
+          <input class="input" name="heroTags" value="${esc((cfg.heroTags || []).join(', '))}" placeholder="Студия «Воздух», Онлайн Zoom, Коврики в зале" />
+        </div>
+
+        <label class="switch-row">
+          <span>🎁 Показывать блок «Бонус подписчикам из Instagram»</span>
+          <input type="checkbox" name="showBonus" ${cfg.showBonus ? 'checked' : ''} style="width:18px; height:18px; accent-color:var(--sage);" />
+        </label>
+
+        <div class="form-grid" style="margin-bottom:16px;">
+          <div class="field">
+            <label>Заголовок блока бонуса</label>
+            <input class="input" name="bonusTitle" value="${esc(cfg.bonusTitle)}" />
+          </div>
+          <div class="field">
+            <label>Текст бонуса</label>
+            <input class="input" name="bonusText" value="${esc(cfg.bonusText)}" />
+          </div>
+        </div>
+
+        <div style="font-weight:700; font-size:15px; margin:18px 0 12px; padding-top:14px; border-top:1px solid var(--border);">🧘 Студия и настройки новых окошек</div>
+        <div class="form-grid-3" style="margin-bottom:12px;">
+          <div class="field">
+            <label>Адрес / зал по умолчанию</label>
+            <input class="input" name="defaultLocation" value="${esc(cfg.defaultLocation)}" />
+          </div>
+          <div class="field">
+            <label>Базовая цена группы (₽)</label>
+            <input class="input" type="number" name="defaultGroupPrice" value="${cfg.defaultGroupPrice}" min="0" step="100" />
+          </div>
+          <div class="field">
+            <label>Базовая цена индив. (₽)</label>
+            <input class="input" type="number" name="defaultPrivatePrice" value="${cfg.defaultPrivatePrice}" min="0" step="100" />
+          </div>
+        </div>
+
+        <div class="field" style="margin-bottom:14px;">
+          <label>Шаблоны направлений (каждое с новой строки — появятся подсказками при добавлении слота)</label>
+          <textarea class="textarea" name="practiceTemplates">${esc((cfg.practiceTemplates || []).join('\n'))}</textarea>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:8px;">
+          <button type="submit" class="btn btn-primary">Сохранить изменения сайта</button>
+        </div>
+      </form>
+
+      <div class="card-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          <div>
+            <div style="font-weight:700; font-size:15px;">🎟 Редактор тарифов и абонементов</div>
+            <div style="font-size:12px; color:var(--muted);">Изменения сразу обновятся на витрине и в окне бронирования</div>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" data-add-plan>+ Добавить тариф</button>
+        </div>
+        ${plansEditHtml}
+      </div>
+
+      <div class="card-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <div style="font-weight:700; font-size:15px;">💾 Резервная копия настроек и базы</div>
+            <div style="font-size:12px; color:var(--muted);">Можно сохранить файл на телефон/ноутбук или перенести на другое устройство</div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" data-export-json>⬇ Скачать JSON</button>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              ⬆ Загрузить JSON
+              <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
+            </label>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderAdminView() {
     const todayIso = formatISO(new Date());
     const todaySlots = data.slots.filter((s) => s.date === todayIso && !s.isCancelled);
@@ -984,7 +1261,8 @@
     let tabContent = '';
     if (ui.adminTab === 'schedule') tabContent = renderAdminSchedule();
     else if (ui.adminTab === 'subscriptions') tabContent = renderAdminSubscriptions();
-    else tabContent = renderAdminCashflow();
+    else if (ui.adminTab === 'cashflow') tabContent = renderAdminCashflow();
+    else tabContent = renderAdminSettings();
 
     return `
       <div class="container-wide">
@@ -1023,6 +1301,7 @@
           <button type="button" class="tab-btn ${ui.adminTab === 'schedule' ? 'active' : ''}" data-admin-tab="schedule">📅 Записи и расписание</button>
           <button type="button" class="tab-btn ${ui.adminTab === 'subscriptions' ? 'active' : ''}" data-admin-tab="subscriptions">🎟 Клиенты и абонементы</button>
           <button type="button" class="tab-btn ${ui.adminTab === 'cashflow' ? 'active' : ''}" data-admin-tab="cashflow">💰 ДДС (Финансы)</button>
+          <button type="button" class="tab-btn ${ui.adminTab === 'settings' ? 'active' : ''}" data-admin-tab="settings">⚙️ Редактор сайта</button>
         </div>
 
         ${tabContent}
@@ -1046,7 +1325,7 @@
       const matched = findClientByPhone(m.phone);
       const activeSub = matched ? getActiveSub(matched.id) : null;
       const canUseSub = Boolean(activeSub && slot.format === 'group');
-      const selectedPlan = PLANS.find((p) => p.id === m.planId) || PLANS[1];
+      const selectedPlan = data.plans.find((p) => p.id === m.planId) || data.plans[0];
       const totalToPay =
         m.paymentType === 'subscription' && canUseSub
           ? 0
@@ -1171,14 +1450,14 @@
                         ${
                           m.paymentType === 'new_subscription'
                             ? `<div style="margin-top:8px; display:flex; flex-direction:column; gap:6px;">
-                                ${PLANS.map(
+                                ${data.plans.map(
                                   (p) => `
                                     <button type="button" data-pick-plan="${p.id}" style="text-align:left; padding:9px 11px; border-radius:10px; border:1px solid ${m.planId === p.id ? 'var(--sage)' : 'var(--border)'}; background:${m.planId === p.id ? '#fff' : 'var(--bg)'}; cursor:pointer;">
                                       <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;">
-                                        <span>${p.name}</span>
+                                        <span>${esc(p.name)}</span>
                                         <span>${formatRub(p.price)}</span>
                                       </div>
-                                      <div style="font-size:11px; color:var(--muted);">${p.desc}</div>
+                                      <div style="font-size:11px; color:var(--muted);">${esc(getPlanDesc(p))}</div>
                                     </button>
                                   `
                                 ).join('')}
@@ -1248,14 +1527,14 @@
             </div>
             <form id="sellSubForm" class="modal-body">
               <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:14px;">
-                ${PLANS.map(
+                ${data.plans.map(
                   (p) => `
                     <button type="button" data-sell-plan="${p.id}" style="text-align:left; padding:12px; border-radius:14px; border:1px solid ${sm.planId === p.id ? 'var(--sage)' : 'var(--border)'}; background:${sm.planId === p.id ? '#eef4f0' : '#fff'}; cursor:pointer;">
                       <div style="display:flex; justify-content:space-between; font-weight:700; font-size:14px;">
-                        <span>${p.name}</span>
+                        <span>${esc(p.name)}</span>
                         <span>${formatRub(p.price)}</span>
                       </div>
-                      <div style="font-size:12px; color:var(--muted);">${p.desc}</div>
+                      <div style="font-size:12px; color:var(--muted);">${esc(getPlanDesc(p))}</div>
                     </button>
                   `
                 ).join('')}
@@ -1282,6 +1561,11 @@
 
   // ---------- Главный рендер ----------
   function render() {
+    applyTheme(data.siteConfig.theme);
+    const brandTitleEl = document.querySelector('.brand-title');
+    if (brandTitleEl) brandTitleEl.textContent = data.siteConfig.brandTitle || 'Йога с Алиёй';
+    document.title = `${data.siteConfig.brandTitle || 'Йога с Алиёй'} — Онлайн-запись и кабинет преподавателя`;
+
     const brandSub = document.getElementById('brandSub');
     brandSub.textContent = ui.mode === 'client' ? 'Онлайн-запись' : 'Кабинет преподавателя';
 
@@ -1325,7 +1609,7 @@
         instagram: '',
         comment: '',
         paymentType: 'single',
-        planId: 'plan-8',
+        planId: (data.plans[1] || data.plans[0]).id,
         paymentMethod: 'Карта / СБП',
         error: null,
         successMsg: null,
@@ -1410,7 +1694,7 @@
     if (target.dataset.openSellSub) {
       ui.sellSubModal = {
         clientId: target.dataset.openSellSub,
-        planId: 'plan-8',
+        planId: (data.plans[1] || data.plans[0]).id,
         paymentMethod: 'Карта / СБП',
       };
       renderModals();
@@ -1460,6 +1744,57 @@
       saveState();
       showToast('Демо-данные восстановлены');
       render();
+      return;
+    }
+
+    if (target.dataset.pickTheme) {
+      data.siteConfig.theme = target.dataset.pickTheme;
+      saveState();
+      showToast('Цветовая тема применена');
+      render();
+      return;
+    }
+
+    if (target.hasAttribute('data-preview-client')) {
+      ui.mode = 'client';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (target.hasAttribute('data-add-plan')) {
+      data.plans.push({
+        id: uid('plan'),
+        name: 'Новый абонемент',
+        sessions: 6,
+        price: 6000,
+        validDays: 45,
+        badge: '',
+      });
+      saveState();
+      showToast('Тариф добавлен');
+      render();
+      return;
+    }
+
+    if (target.dataset.delPlan) {
+      if (data.plans.length <= 1) return;
+      data.plans = data.plans.filter((p) => p.id !== target.dataset.delPlan);
+      saveState();
+      showToast('Тариф удалён');
+      render();
+      return;
+    }
+
+    if (target.hasAttribute('data-export-json')) {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `yoga-aliya-backup-${formatISO(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Резервная копия скачана');
     }
   });
 
@@ -1505,6 +1840,47 @@
 
   document.addEventListener('change', (e) => {
     const el = e.target;
+    if (el.id === 'importJsonInput' && el.files && el.files[0]) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          if (parsed && Array.isArray(parsed.slots) && Array.isArray(parsed.cashflow)) {
+            parsed.siteConfig = { ...DEFAULT_SITE_CONFIG, ...(parsed.siteConfig || {}) };
+            if (!Array.isArray(parsed.plans) || parsed.plans.length === 0) {
+              parsed.plans = JSON.parse(JSON.stringify(DEFAULT_PLANS));
+            }
+            data = parsed;
+            saveState();
+            showToast('Данные и настройки загружены из файла');
+            render();
+          } else {
+            showToast('Файл не похож на резервную копию приложения');
+          }
+        } catch {
+          showToast('Не удалось прочитать JSON-файл');
+        }
+      };
+      reader.readAsText(el.files[0]);
+      return;
+    }
+
+    if (el.dataset && el.dataset.planField) {
+      const [planId, field] = el.dataset.planField.split(':');
+      const plan = data.plans.find((p) => p.id === planId);
+      if (plan) {
+        if (['sessions', 'price', 'validDays'].includes(field)) {
+          plan[field] = Math.max(field === 'price' ? 0 : 1, Number(el.value) || 0);
+        } else {
+          plan[field] = el.value.trim();
+        }
+        saveState();
+        showToast('Тариф обновлён');
+        render();
+      }
+      return;
+    }
+
     if (ui.bookingModal && el.closest('#bookingForm') && el.name === 'paymentType') {
       ui.bookingModal.paymentType = el.value;
       renderModals();
@@ -1514,6 +1890,39 @@
   document.addEventListener('submit', (e) => {
     e.preventDefault();
     const form = e.target;
+
+    if (form.id === 'siteConfigForm') {
+      const fd = new FormData(form);
+      const tagsRaw = String(fd.get('heroTags') || '');
+      const templatesRaw = String(fd.get('practiceTemplates') || '');
+
+      data.siteConfig = {
+        ...data.siteConfig,
+        brandTitle: String(fd.get('brandTitle') || 'Йога с Алиёй').trim(),
+        heroTitle: String(fd.get('heroTitle') || 'Йога с Алиёй').trim(),
+        heroBadge: String(fd.get('heroBadge') || '').trim(),
+        instagram: String(fd.get('instagram') || '').trim(),
+        heroDescription: String(fd.get('heroDescription') || '').trim(),
+        heroTags: tagsRaw
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+        showBonus: fd.get('showBonus') === 'on',
+        bonusTitle: String(fd.get('bonusTitle') || '').trim(),
+        bonusText: String(fd.get('bonusText') || '').trim(),
+        defaultLocation: String(fd.get('defaultLocation') || '').trim(),
+        defaultGroupPrice: Math.max(0, Number(fd.get('defaultGroupPrice')) || 1200),
+        defaultPrivatePrice: Math.max(0, Number(fd.get('defaultPrivatePrice')) || 3500),
+        practiceTemplates: templatesRaw
+          .split('\n')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      };
+      saveState();
+      showToast('Настройки сайта сохранены и применены!');
+      render();
+      return;
+    }
 
     if (form.id === 'bookingForm' && ui.bookingModal) {
       const res = performBooking(ui.bookingModal);
@@ -1570,7 +1979,7 @@
     if (form.id === 'sellSubForm' && ui.sellSubModal) {
       const { clientId, planId, paymentMethod } = ui.sellSubModal;
       const client = data.clients.find((c) => c.id === clientId);
-      const plan = PLANS.find((p) => p.id === planId);
+      const plan = data.plans.find((p) => p.id === planId);
       if (client && plan) {
         const todayIso = formatISO(new Date());
         const newSub = {
