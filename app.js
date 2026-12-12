@@ -1,5 +1,13 @@
 (() => {
   const STORAGE_KEY = 'yoga_aliya_pilot_v1';
+  const AI_PIN_KEY = 'yoga_aliya_editor_pin_v1';
+  const AI_API_URL = 'https://178-212-15-91.sslip.io/yoga-ai';
+  const AI_SUGGESTIONS = [
+    'Поменяй цену всех групповых занятий на 1 400 ₽',
+    'Добавь в описание, что первое пробное занятие — 700 ₽',
+    'Сделай заголовок на баннере: «Йога и дыхание с Алиёй»',
+    'Добавь новый блок с 3 отзывами учениц на главную',
+  ];
 
   const ICONS = {
     calendar: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
@@ -333,6 +341,103 @@
     bookingModal: null, // { slotId, name, phone, instagram, comment, paymentType, planId, paymentMethod, error, successMsg }
     sellSubModal: null, // { clientId, planId, paymentMethod }
   };
+
+  const ai = {
+    pin: (() => {
+      try {
+        return localStorage.getItem(AI_PIN_KEY) || '';
+      } catch {
+        return '';
+      }
+    })(),
+    online: null, // null | true | false
+    model: 'GPT-6.1-Sol',
+    messages: [],
+    loaded: false,
+    sending: false,
+    draft: '',
+    error: null,
+  };
+
+  async function aiFetch(path, { method = 'GET', body = null, pin = ai.pin } = {}) {
+    const headers = {};
+    if (body !== null) headers['Content-Type'] = 'application/json';
+    if (pin) headers['X-Editor-Pin'] = pin;
+    const res = await fetch(`${AI_API_URL}${path}`, {
+      method,
+      headers,
+      body: body !== null ? JSON.stringify(body) : undefined,
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const err = new Error(json.error || `Ошибка сервера (${res.status})`);
+      err.status = res.status;
+      throw err;
+    }
+    return json;
+  }
+
+  async function initAiChat() {
+    try {
+      const health = await aiFetch('/health', { pin: '' });
+      ai.online = Boolean(health.ok);
+      ai.model = health.model || 'GPT-6.1-Sol';
+      if (ai.pin) {
+        const hist = await aiFetch('/history');
+        ai.messages = hist.messages || [];
+        ai.loaded = true;
+        ai.error = null;
+      }
+    } catch (err) {
+      if (err.status === 401) {
+        ai.pin = '';
+        try {
+          localStorage.removeItem(AI_PIN_KEY);
+        } catch {}
+        ai.error = 'PIN-код изменился. Введите актуальный PIN.';
+      } else {
+        ai.online = false;
+      }
+    }
+    if (ui.mode === 'admin' && ui.adminTab === 'settings') {
+      render();
+    }
+  }
+
+  async function sendAiMessage(text) {
+    const msg = String(text || '').trim();
+    if (!msg || ai.sending || !ai.pin) return;
+    ai.sending = true;
+    ai.error = null;
+    ai.draft = '';
+    ai.messages = [...ai.messages, { role: 'user', text: msg, ts: new Date().toISOString() }];
+    render();
+    scrollAiToBottom();
+
+    try {
+      const res = await aiFetch('/chat', { method: 'POST', body: { message: msg } });
+      ai.messages = res.messages || [
+        ...ai.messages,
+        { role: 'assistant', text: res.reply, siteUpdated: res.siteUpdated, commit: res.commit },
+      ];
+      if (res.siteUpdated) {
+        showToast('ИИ обновил сайт и отправил правки на GitHub Pages!');
+      }
+    } catch (err) {
+      ai.error = err.message || 'Не удалось связаться с ИИ-помощником.';
+    } finally {
+      ai.sending = false;
+      render();
+      scrollAiToBottom();
+    }
+  }
+
+  function scrollAiToBottom() {
+    requestAnimationFrame(() => {
+      const box = document.getElementById('aiMessagesBox');
+      if (box) box.scrollTop = box.scrollHeight;
+    });
+  }
 
   function showToast(text) {
     const root = document.getElementById('toastRoot');
@@ -1146,6 +1251,113 @@
     `;
   }
 
+  function renderAiEditorCard() {
+    const statusText =
+      ai.online === false
+        ? 'Сервер недоступен'
+        : ai.sending
+        ? `${ai.model} · вносит правки...`
+        : `${ai.model} · изолированная сессия`;
+
+    if (!ai.pin) {
+      return `
+        <div class="ai-card">
+          <div class="ai-head">
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:16px;">
+                ${ICONS.spark} Чат с ИИ-редактором сайта
+              </div>
+              <div style="font-size:12px; opacity:0.84; margin-top:2px;">
+                Напишите словами, что поменять на сайте — ИИ сам внесёт правки и обновит страницу
+              </div>
+            </div>
+            <div class="ai-status"><span class="live-dot" style="${ai.online === false ? 'background:#f59e9e; animation:none;' : ''}"></span> ${esc(statusText)}</div>
+          </div>
+          <div class="ai-body">
+            <form id="aiPinForm" class="ai-pin-box">
+              <div style="flex:1; min-width:200px;">
+                <div style="font-weight:700; font-size:13.5px;">Введите PIN-код редактора</div>
+                <div style="font-size:12px; color:var(--muted); margin-top:2px;">Нужен один раз на этом устройстве, чтобы посторонние не могли править сайт.</div>
+              </div>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <input class="input" type="password" name="pin" placeholder="PIN-код" style="width:130px;" required />
+                <button type="submit" class="btn btn-primary btn-sm">Подключить ИИ</button>
+              </div>
+            </form>
+            ${ai.error ? `<div class="error-box" style="margin-top:10px; margin-bottom:0;">${esc(ai.error)}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    const msgsHtml =
+      ai.messages.length === 0
+        ? `<div class="ai-msg assistant">Привет, Алия! Напиши, что хочешь изменить на сайте — тексты, цвета, цены, новые блоки или расписание.</div>`
+        : ai.messages
+            .map(
+              (m) => `
+              <div class="ai-msg ${m.role === 'user' ? 'user' : 'assistant'}">
+                <div>${esc(m.text)}</div>
+                ${
+                  m.siteUpdated
+                    ? `<div class="ai-updated-bar">
+                        <span>${ICONS.check} Изменения опубликованы (${esc(m.commit || 'ok')})</span>
+                        <button type="button" class="btn btn-soft btn-sm" data-reload-page>Обновить страницу</button>
+                      </div>`
+                    : ''
+                }
+              </div>
+            `
+            )
+            .join('');
+
+    return `
+      <div class="ai-card">
+        <div class="ai-head">
+          <div>
+            <div style="display:flex; align-items:center; gap:8px; font-weight:700; font-size:16px;">
+              ${ICONS.spark} Чат с ИИ-редактором сайта
+            </div>
+            <div style="font-size:12px; opacity:0.84; margin-top:2px;">
+              Опишите правку своими словами — ИИ сам отредактирует код и выложит на сайт
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="ai-status"><span class="live-dot" style="${ai.online === false ? 'background:#f59e9e; animation:none;' : ''}"></span> ${esc(statusText)}</div>
+            <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.14); color:#fff; border:1px solid rgba(255,255,255,0.2);" data-ai-reset ${ai.sending ? 'disabled' : ''}>Новый диалог</button>
+            <button type="button" class="btn btn-sm" style="background:rgba(255,255,255,0.08); color:#fff;" data-ai-logout>Выйти</button>
+          </div>
+        </div>
+
+        <div class="ai-body">
+          <div class="ai-messages" id="aiMessagesBox">
+            ${msgsHtml}
+            ${
+              ai.sending
+                ? `<div class="ai-msg assistant" style="color:var(--muted);">ИИ читает сайт, вносит правку и публикует обновление… Обычно это занимает 15–40 секунд.</div>`
+                : ''
+            }
+          </div>
+
+          <div class="ai-suggestions">
+            ${AI_SUGGESTIONS.map(
+              (s) => `<button type="button" class="ai-chip" data-ai-suggest="${esc(s)}" ${ai.sending ? 'disabled' : ''}>${esc(s)}</button>`
+            ).join('')}
+          </div>
+
+          ${ai.error ? `<div class="error-box">${esc(ai.error)}</div>` : ''}
+
+          <form id="aiChatForm" class="ai-input-row">
+            <input class="input" id="aiChatInput" name="message" value="${esc(ai.draft)}" placeholder="Например: добавь блок с отзывами или поменяй цену группового на 1 400 ₽..." ${ai.sending ? 'disabled' : ''} required />
+            <button type="submit" class="btn btn-primary" ${ai.sending ? 'disabled' : ''}>
+              ${ai.sending ? 'Работает...' : 'Отправить'}
+            </button>
+          </form>
+        </div>
+      </div>
+    `;
+  }
+
   function renderAdminSettings() {
     const cfg = data.siteConfig;
     const themesHtml = THEMES.map(
@@ -1206,10 +1418,12 @@
     return `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
         <div style="font-size:13px; color:var(--muted);">
-          Здесь Алия может сама менять тексты, цвета, блок бонуса для Instagram, тарифы абонементов и базовые цены. Все правки сохраняются сразу.
+          Здесь Алия может править сайт двумя способами: написать ИИ-помощнику словами или изменить тексты, цвета и тарифы вручную ниже.
         </div>
         <button type="button" class="btn btn-soft btn-sm" data-preview-client>Посмотреть как клиент →</button>
       </div>
+
+      ${renderAiEditorCard()}
 
       <div class="card-panel">
         <div style="display:flex; align-items:center; gap:7px; font-weight:700; font-size:15px; margin-bottom:12px;">${ICONS.palette} Цветовая тема сайта</div>
@@ -1722,6 +1936,9 @@
     if (target.dataset.adminTab) {
       ui.adminTab = target.dataset.adminTab;
       render();
+      if (ui.adminTab === 'settings' && !ai.loaded) {
+        initAiChat();
+      }
       return;
     }
 
@@ -1855,6 +2072,49 @@
       return;
     }
 
+    if (target.hasAttribute('data-reload-page')) {
+      window.location.reload();
+      return;
+    }
+
+    if (target.dataset.aiSuggest) {
+      sendAiMessage(target.dataset.aiSuggest);
+      return;
+    }
+
+    if (target.hasAttribute('data-ai-logout')) {
+      ai.pin = '';
+      ai.messages = [];
+      ai.loaded = false;
+      ai.error = null;
+      try {
+        localStorage.removeItem(AI_PIN_KEY);
+      } catch {}
+      showToast('Вы вышли из ИИ-редактора');
+      render();
+      return;
+    }
+
+    if (target.hasAttribute('data-ai-reset')) {
+      if (ai.sending) return;
+      ai.sending = true;
+      ai.error = null;
+      render();
+      aiFetch('/reset', { method: 'POST', body: {} })
+        .then((res) => {
+          ai.messages = res.messages || [];
+          showToast('Начат новый чистый диалог с GPT-6.1-Sol');
+        })
+        .catch((err) => {
+          ai.error = err.message || 'Не удалось сбросить диалог';
+        })
+        .finally(() => {
+          ai.sending = false;
+          render();
+        });
+      return;
+    }
+
     if (target.hasAttribute('data-export-json')) {
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -1869,6 +2129,10 @@
 
   document.addEventListener('input', (e) => {
     const el = e.target;
+    if (el.id === 'aiChatInput') {
+      ai.draft = el.value;
+      return;
+    }
     if (el.id === 'clientSearchInput') {
       ui.clientSearch = el.value;
       const pos = el.selectionStart;
@@ -1959,6 +2223,39 @@
   document.addEventListener('submit', (e) => {
     e.preventDefault();
     const form = e.target;
+
+    if (form.id === 'aiPinForm') {
+      const fd = new FormData(form);
+      const pinVal = String(fd.get('pin') || '').trim();
+      if (!pinVal) return;
+      ai.error = null;
+      aiFetch('/verify-pin', { method: 'POST', body: { pin: pinVal }, pin: pinVal })
+        .then(async () => {
+          ai.pin = pinVal;
+          try {
+            localStorage.setItem(AI_PIN_KEY, pinVal);
+          } catch {}
+          const hist = await aiFetch('/history', { pin: pinVal });
+          ai.messages = hist.messages || [];
+          ai.loaded = true;
+          ai.online = true;
+          showToast('ИИ-помощник GPT-6.1-Sol подключён!');
+          render();
+          scrollAiToBottom();
+        })
+        .catch((err) => {
+          ai.error = err.message || 'Неверный PIN-код';
+          render();
+        });
+      return;
+    }
+
+    if (form.id === 'aiChatForm') {
+      const fd = new FormData(form);
+      const msg = String(fd.get('message') || '').trim();
+      if (msg) sendAiMessage(msg);
+      return;
+    }
 
     if (form.id === 'siteConfigForm') {
       const fd = new FormData(form);
@@ -2107,4 +2404,7 @@
   });
 
   render();
+  if (ui.mode === 'admin' && ui.adminTab === 'settings') {
+    initAiChat();
+  }
 })();
