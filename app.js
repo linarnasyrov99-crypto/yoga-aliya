@@ -1,6 +1,26 @@
 (() => {
   const STORAGE_KEY = 'yoga_aliya_pilot_v1';
 
+  const ICONS = {
+    calendar: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    pin: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10Z"/><circle cx="12" cy="11" r="2.2"/></svg>',
+    users: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="3.5"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a3.5 3.5 0 0 1 0 6.75"/></svg>',
+    ticket: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>',
+    wallet: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg>',
+    sliders: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/></svg>',
+    spark: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3Z"/></svg>',
+    gift: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>',
+    ig: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>',
+    arrowDown: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 7L7 17M17 17H7V7"/></svg>',
+    arrowUp: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M7 7h10v10"/></svg>',
+    check: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+    palette: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".8" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".8" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".8" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".8" fill="currentColor"/><path d="M12 2a10 10 0 0 0 0 20c1.4 0 2-1 2-2 0-.6-.2-1-.5-1.4-.3-.4-.5-.8-.5-1.3a1.5 1.5 0 0 1 1.5-1.5H16a6 6 0 0 0 6-6c0-4.4-4.5-7.8-10-7.8Z"/></svg>',
+    edit: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    download: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>',
+    upload: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5M12 3v12"/></svg>',
+    reset: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>',
+  };
+
   const THEMES = [
     {
       id: 'sage',
@@ -47,13 +67,13 @@
   const DEFAULT_SITE_CONFIG = {
     theme: 'sage',
     brandTitle: 'Йога с Алиёй',
-    heroBadge: '✨ Онлайн-запись на практику · без звонков',
+    heroBadge: 'Онлайн-запись на практику · без звонков',
     heroTitle: 'Йога с Алиёй',
     heroDescription:
       'Мягкая хатха, виньяса, здоровая спина и индивидуальные занятия. Выберите удобное окошко ниже — место закрепится за вами сразу.',
     heroTags: ['Студия «Воздух»', 'Онлайн Zoom', 'Коврики и чай в зале'],
     showBonus: true,
-    bonusTitle: '🎁 Бонус подписчикам',
+    bonusTitle: 'Бонус подписчикам',
     bonusText: 'Пришли из Instagram? Первое занятие можно зачесть в абонемент со скидкой до 30%.',
     instagram: '@aliya.yoga',
     defaultLocation: 'Студия «Воздух», зал 2',
@@ -524,8 +544,9 @@
               const booked = getActiveBookingsForSlot(slot.id).length;
               const left = Math.max(0, slot.capacity - booked);
               const isFull = left === 0;
+              const fillPct = slot.capacity > 0 ? Math.round((booked / slot.capacity) * 100) : 100;
               return `
-                <div class="slot-card">
+                <div class="slot-card ${slot.format === 'private' ? 'is-private' : ''} ${isFull ? 'is-full' : ''}">
                   <div class="slot-left">
                     <div class="slot-time-box">
                       <div class="slot-time">${esc(slot.time)}</div>
@@ -540,9 +561,14 @@
                       </div>
                       <h3 class="slot-title">${esc(slot.title)}</h3>
                       <div class="slot-meta">
-                        <span>📍 ${esc(slot.location)}</span>
-                        <span>👥 ${isFull ? 'Все места заняты' : `Свободно ${left} из ${slot.capacity}`}</span>
+                        <span class="slot-meta-item">${ICONS.pin} ${esc(slot.location)}</span>
+                        <span class="slot-meta-item">${ICONS.users} ${isFull ? 'Все места заняты' : `Свободно ${left} из ${slot.capacity}`}</span>
                       </div>
+                      ${
+                        slot.format === 'group'
+                          ? `<div class="spots-bar" title="Заполнено ${booked} из ${slot.capacity}"><i style="width:${fillPct}%;"></i></div>`
+                          : ''
+                      }
                     </div>
                   </div>
                   <div class="slot-right">
@@ -560,10 +586,14 @@
             .join('');
 
     const cfg = data.siteConfig;
+    const nextOpenSlot = data.slots
+      .filter((s) => !s.isCancelled && s.date >= next7Days[0] && s.capacity - getActiveBookingsForSlot(s.id).length > 0)
+      .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))[0];
+
     const plansHtml = data.plans
       .map(
         (p) => `
-        <div class="plan-card">
+        <div class="plan-card ${p.badge ? 'featured' : ''}">
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <span style="font-size:12px; font-weight:700; color:var(--sage);">${p.sessions} занятий</span>
@@ -583,21 +613,49 @@
       .map((t) => `<span class="hero-tag">${esc(t)}</span>`)
       .join('');
 
+    const ornamentSvg = `
+      <svg class="hero-ornament" viewBox="0 0 240 240" fill="none" stroke="currentColor" stroke-width="1">
+        <circle cx="120" cy="120" r="96" />
+        <circle cx="120" cy="120" r="68" stroke-dasharray="4 6" />
+        <path d="M120 24 C144 68, 144 172, 120 216 C96 172, 96 68, 120 24 Z" />
+        <path d="M24 120 C68 96, 172 96, 216 120 C172 144, 68 144, 24 120 Z" />
+      </svg>
+    `;
+
     return `
-      <div class="container">
-        <section class="hero" style="${cfg.showBonus ? '' : 'grid-template-columns:1fr;'}">
-          <div>
-            ${cfg.heroBadge ? `<div class="hero-badge">${esc(cfg.heroBadge)}</div>` : ''}
-            <h1>${esc(cfg.heroTitle)}</h1>
-            <p>${esc(cfg.heroDescription)}</p>
+      <div class="container fade-in">
+        <section class="hero" style="${cfg.showBonus || nextOpenSlot ? '' : 'grid-template-columns:1fr;'}">
+          ${ornamentSvg}
+          <div class="hero-main">
+            <div>
+              ${cfg.heroBadge ? `<div class="hero-badge">${ICONS.spark} ${esc(cfg.heroBadge)}</div>` : ''}
+              <h1>${esc(cfg.heroTitle)}</h1>
+              <p>${esc(cfg.heroDescription)}</p>
+            </div>
             <div class="hero-tags">${tagsHtml}</div>
           </div>
           ${
-            cfg.showBonus
-              ? `<div class="hero-bonus">
-                  <div class="hero-bonus-title">${esc(cfg.bonusTitle)}</div>
-                  <p>${esc(cfg.bonusText)}</p>
-                  ${cfg.instagram ? `<div class="hero-bonus-ig">${esc(cfg.instagram)}</div>` : ''}
+            cfg.showBonus || nextOpenSlot
+              ? `<div class="hero-side">
+                  ${
+                    nextOpenSlot
+                      ? `<div class="hero-next">
+                          <div class="hero-next-label"><span class="live-dot"></span> Ближайшее окошко</div>
+                          <div class="hero-next-title">${esc(nextOpenSlot.title)}</div>
+                          <div class="hero-next-meta tnum">${formatDateLong(nextOpenSlot.date)} · ${esc(nextOpenSlot.time)}</div>
+                          <button type="button" class="hero-next-btn" data-open-booking="${nextOpenSlot.id}">Записаться в 2 клика →</button>
+                        </div>`
+                      : ''
+                  }
+                  ${
+                    cfg.showBonus
+                      ? `<div class="hero-bonus">
+                          <div class="hero-bonus-title">${ICONS.gift} ${esc(cfg.bonusTitle)}</div>
+                          <p>${esc(cfg.bonusText)}</p>
+                          ${cfg.instagram ? `<div class="hero-bonus-ig">${ICONS.ig} ${esc(cfg.instagram)}</div>` : ''}
+                        </div>`
+                      : ''
+                  }
                 </div>`
               : ''
           }
@@ -617,7 +675,7 @@
           </div>
 
           <div class="days-strip">${daysHtml}</div>
-          <div class="day-heading">📅 ${formatDateLong(ui.clientDate)}</div>
+          <div class="day-heading">${ICONS.calendar} ${formatDateLong(ui.clientDate)}</div>
           <div class="slot-list">${slotsHtml}</div>
         </section>
 
@@ -738,7 +796,7 @@
                         ? data.subscriptions.find((s) => s.id === b.subscriptionId)
                         : null;
                       const payBadge = sub
-                        ? `<span class="badge badge-sage">🎟 Абонемент (ост. ${sub.totalSessions - sub.usedSessions}/${sub.totalSessions})</span>`
+                        ? `<span class="badge badge-sage">${ICONS.ticket} Абонемент (ост. ${sub.totalSessions - sub.usedSessions}/${sub.totalSessions})</span>`
                         : `<span class="badge badge-clay">Разово · ${formatRub(b.amountPaid)}</span>`;
 
                       return `
@@ -752,7 +810,7 @@
                             ${b.comment ? `<div style="font-size:11px; color:var(--muted); margin-top:2px;">Комментарий: ${esc(b.comment)}</div>` : ''}
                           </div>
                           <div class="booking-actions">
-                            <button type="button" class="status-btn ${b.status === 'attended' ? 'attended' : ''}" data-bk-status="${b.id}:attended">✓ Пришёл</button>
+                            <button type="button" class="status-btn ${b.status === 'attended' ? 'attended' : ''}" data-bk-status="${b.id}:attended">${ICONS.check} Пришёл</button>
                             <button type="button" class="status-btn ${b.status === 'noshow' ? 'noshow' : ''}" data-bk-status="${b.id}:noshow">Неявка</button>
                             ${
                               b.status === 'cancelled'
@@ -794,7 +852,7 @@
 
         return `
           <div style="margin-bottom:20px;">
-            <div class="day-heading">📅 ${formatDateLong(dateIso)}</div>
+            <div class="day-heading">${ICONS.calendar} ${formatDateLong(dateIso)}</div>
             ${cards}
           </div>
         `;
@@ -882,7 +940,7 @@
                 ? `
                   <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:10px 12px;">
                     <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; font-size:12px; margin-bottom:6px;">
-                      <strong style="color:var(--sage-text);">🎟 ${esc(activeSub.planName)}</strong>
+                      <strong style="color:var(--sage-text); display:inline-flex; align-items:center; gap:5px;">${ICONS.ticket} ${esc(activeSub.planName)}</strong>
                       <span style="color:var(--muted);">Осталось <strong>${rem}</strong> из ${activeSub.totalSessions} · до ${formatDateShort(activeSub.expiresAt)}</span>
                     </div>
                     <div class="progress-track"><div class="progress-fill" style="width:${pct}%;"></div></div>
@@ -1019,11 +1077,11 @@
         (item) => `
           <div class="cf-row">
             <div style="display:flex; align-items:flex-start; gap:12px;">
-              <div class="cf-icon ${item.type}">${item.type === 'income' ? '↓' : '↑'}</div>
+              <div class="cf-icon ${item.type}">${item.type === 'income' ? ICONS.arrowDown : ICONS.arrowUp}</div>
               <div>
                 <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                   <strong style="font-size:14px;">${esc(item.description)}</strong>
-                  ${item.autoGenerated ? '<span class="badge badge-sage">✨ Авто</span>' : ''}
+                  ${item.autoGenerated ? `<span class="badge badge-sage">${ICONS.spark} Авто</span>` : ''}
                 </div>
                 <div style="font-size:12px; color:var(--muted); margin-top:2px;">
                   ${formatDateShort(item.date)} · ${esc(item.category)} · ${esc(item.paymentMethod)}
@@ -1039,27 +1097,38 @@
       )
       .join('');
 
+    const totalFlow = income + expense;
+    const inShare = totalFlow > 0 ? Math.round((income / totalFlow) * 100) : 50;
+    const outShare = totalFlow > 0 ? 100 - inShare : 50;
+
     return `
       <div class="kpi-grid-3">
         <div class="kpi-card">
-          <div class="kpi-label">Поступления (Доход)</div>
+          <div class="kpi-label"><span>Поступления (Доход)</span> ${ICONS.arrowDown}</div>
           <div class="kpi-value positive">+${formatRub(income)}</div>
-          <div class="kpi-note">✨ Авто из записей и абонементов: ${formatRub(autoIncome)}</div>
+          <div class="kpi-note">Авто из записей и абонементов: ${formatRub(autoIncome)}</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Выбытия (Расход)</div>
+          <div class="kpi-label"><span>Выбытия (Расход)</span> ${ICONS.arrowUp}</div>
           <div class="kpi-value negative">−${formatRub(expense)}</div>
           <div class="kpi-note">Аренда, реклама, оборудование</div>
         </div>
         <div class="kpi-card dark">
-          <div class="kpi-label">Чистый денежный поток</div>
+          <div class="kpi-label"><span>Чистый денежный поток</span> ${ICONS.wallet}</div>
           <div class="kpi-value">${net >= 0 ? '+' : '−'}${formatRub(Math.abs(net))}</div>
           <div class="kpi-note">Рентабельность: ${margin}%</div>
         </div>
       </div>
 
       <div class="card-panel">
-        <div style="font-weight:700; font-size:14px; margin-bottom:12px;">Структура по статьям ДДС</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <div style="font-weight:700; font-size:14px;">Баланс и структура по статьям ДДС</div>
+          <div style="font-size:12px; color:var(--muted);" class="tnum">Доходы ${inShare}% · Расходы ${outShare}%</div>
+        </div>
+        <div class="ratio-bar">
+          <div class="ratio-in" style="width:${inShare}%;"></div>
+          <div class="ratio-out" style="width:${outShare}%;"></div>
+        </div>
         <div class="form-grid">${catsHtml}</div>
       </div>
 
@@ -1143,12 +1212,12 @@
       </div>
 
       <div class="card-panel">
-        <div style="font-weight:700; font-size:15px; margin-bottom:12px;">🎨 Цветовая тема сайта</div>
+        <div style="display:flex; align-items:center; gap:7px; font-weight:700; font-size:15px; margin-bottom:12px;">${ICONS.palette} Цветовая тема сайта</div>
         <div class="theme-grid">${themesHtml}</div>
       </div>
 
       <form id="siteConfigForm" class="card-panel">
-        <div style="font-weight:700; font-size:15px; margin-bottom:14px;">✏️ Тексты витрины и контакты</div>
+        <div style="display:flex; align-items:center; gap:7px; font-weight:700; font-size:15px; margin-bottom:14px;">${ICONS.edit} Тексты витрины и контакты</div>
         <div class="form-grid" style="margin-bottom:12px;">
           <div class="field">
             <label>Название в шапке</label>
@@ -1179,7 +1248,7 @@
         </div>
 
         <label class="switch-row">
-          <span>🎁 Показывать блок «Бонус подписчикам из Instagram»</span>
+          <span style="display:inline-flex; align-items:center; gap:7px;">${ICONS.gift} Показывать блок «Бонус подписчикам из Instagram»</span>
           <input type="checkbox" name="showBonus" ${cfg.showBonus ? 'checked' : ''} style="width:18px; height:18px; accent-color:var(--sage);" />
         </label>
 
@@ -1194,7 +1263,7 @@
           </div>
         </div>
 
-        <div style="font-weight:700; font-size:15px; margin:18px 0 12px; padding-top:14px; border-top:1px solid var(--border);">🧘 Студия и настройки новых окошек</div>
+        <div style="display:flex; align-items:center; gap:7px; font-weight:700; font-size:15px; margin:18px 0 12px; padding-top:14px; border-top:1px solid var(--border);">${ICONS.sliders} Студия и настройки новых окошек</div>
         <div class="form-grid-3" style="margin-bottom:12px;">
           <div class="field">
             <label>Адрес / зал по умолчанию</label>
@@ -1223,7 +1292,7 @@
       <div class="card-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
           <div>
-            <div style="font-weight:700; font-size:15px;">🎟 Редактор тарифов и абонементов</div>
+            <div style="display:flex; align-items:center; gap:7px; font-weight:700; font-size:15px;">${ICONS.ticket} Редактор тарифов и абонементов</div>
             <div style="font-size:12px; color:var(--muted);">Изменения сразу обновятся на витрине и в окне бронирования</div>
           </div>
           <button type="button" class="btn btn-soft btn-sm" data-add-plan>+ Добавить тариф</button>
@@ -1234,13 +1303,13 @@
       <div class="card-panel">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
           <div>
-            <div style="font-weight:700; font-size:15px;">💾 Резервная копия настроек и базы</div>
+            <div style="display:flex; align-items:center; gap:7px; font-weight:700; font-size:15px;">${ICONS.download} Резервная копия настроек и базы</div>
             <div style="font-size:12px; color:var(--muted);">Можно сохранить файл на телефон/ноутбук или перенести на другое устройство</div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="btn btn-secondary btn-sm" data-export-json>⬇ Скачать JSON</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-export-json>${ICONS.download} Скачать JSON</button>
             <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
-              ⬆ Загрузить JSON
+              ${ICONS.upload} Загрузить JSON
               <input type="file" id="importJsonInput" accept="application/json" style="display:none;" />
             </label>
           </div>
@@ -1265,43 +1334,43 @@
     else tabContent = renderAdminSettings();
 
     return `
-      <div class="container-wide">
+      <div class="container-wide fade-in">
         <div class="admin-header">
           <div>
             <div class="admin-kicker">Кабинет преподавателя · Пилот (без входа)</div>
-            <h1>Управление студией Алии</h1>
+            <h1>Управление студией</h1>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" data-reset-demo>↺ Сбросить демо</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-reset-demo>${ICONS.reset} Сбросить демо</button>
         </div>
 
         <div class="kpi-grid">
           <div class="kpi-card">
-            <div class="kpi-label">Записей сегодня</div>
+            <div class="kpi-label"><span>Записей сегодня</span> ${ICONS.calendar}</div>
             <div class="kpi-value">${todayBookings}</div>
             <div class="kpi-note">на ${todaySlots.length} занятиях</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Активные абонементы</div>
+            <div class="kpi-label"><span>Активные абонементы</span> ${ICONS.ticket}</div>
             <div class="kpi-value">${activeSubs}</div>
             <div class="kpi-note">из ${data.clients.length} учеников</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Поступления ДДС</div>
+            <div class="kpi-label"><span>Поступления ДДС</span> ${ICONS.arrowDown}</div>
             <div class="kpi-value positive">${formatRub(income)}</div>
             <div class="kpi-note">подтянуто автоматически</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">Чистый остаток</div>
+            <div class="kpi-label"><span>Чистый остаток</span> ${ICONS.wallet}</div>
             <div class="kpi-value">${formatRub(income - expense)}</div>
             <div class="kpi-note">доход минус расходы</div>
           </div>
         </div>
 
         <div class="tabs">
-          <button type="button" class="tab-btn ${ui.adminTab === 'schedule' ? 'active' : ''}" data-admin-tab="schedule">📅 Записи и расписание</button>
-          <button type="button" class="tab-btn ${ui.adminTab === 'subscriptions' ? 'active' : ''}" data-admin-tab="subscriptions">🎟 Клиенты и абонементы</button>
-          <button type="button" class="tab-btn ${ui.adminTab === 'cashflow' ? 'active' : ''}" data-admin-tab="cashflow">💰 ДДС (Финансы)</button>
-          <button type="button" class="tab-btn ${ui.adminTab === 'settings' ? 'active' : ''}" data-admin-tab="settings">⚙️ Редактор сайта</button>
+          <button type="button" class="tab-btn ${ui.adminTab === 'schedule' ? 'active' : ''}" data-admin-tab="schedule">${ICONS.calendar} Записи и расписание</button>
+          <button type="button" class="tab-btn ${ui.adminTab === 'subscriptions' ? 'active' : ''}" data-admin-tab="subscriptions">${ICONS.ticket} Клиенты и абонементы</button>
+          <button type="button" class="tab-btn ${ui.adminTab === 'cashflow' ? 'active' : ''}" data-admin-tab="cashflow">${ICONS.wallet} ДДС (Финансы)</button>
+          <button type="button" class="tab-btn ${ui.adminTab === 'settings' ? 'active' : ''}" data-admin-tab="settings">${ICONS.sliders} Редактор сайта</button>
         </div>
 
         ${tabContent}
@@ -1418,7 +1487,7 @@
                       <input type="radio" name="paymentType" value="subscription" ${m.paymentType === 'subscription' ? 'checked' : ''} />
                       <div style="flex:1;">
                         <div style="display:flex; justify-content:space-between; font-weight:700; font-size:13px;">
-                          <span>🎟 Списать с абонемента</span>
+                          <span style="display:inline-flex; align-items:center; gap:5px;">${ICONS.ticket} Списать с абонемента</span>
                           <span style="color:var(--sage-text);">0 ₽</span>
                         </div>
                         <div style="font-size:12px; color:var(--muted);">Останется ${activeSub.totalSessions - activeSub.usedSessions - 1} из ${activeSub.totalSessions} занятий</div>
@@ -1444,7 +1513,7 @@
                       <input type="radio" name="paymentType" value="new_subscription" ${m.paymentType === 'new_subscription' ? 'checked' : ''} />
                       <div style="flex:1;">
                         <div style="display:flex; justify-content:space-between; font-weight:700; font-size:13px;">
-                          <span>✨ Купить абонемент + записаться</span>
+                          <span style="display:inline-flex; align-items:center; gap:5px;">${ICONS.spark} Купить абонемент + записаться</span>
                           <span style="color:var(--clay-text); font-size:12px;">выгоднее до 30%</span>
                         </div>
                         ${
